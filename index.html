@@ -230,6 +230,7 @@
   #wcapp[data-theme="dark"] .wc-btn-ai{ background:#F0B778; color:#2E1808; }
   #wcapp[data-theme="dark"] .wc-btn-ai:hover{ background:#F5C48D; }
   #wcapp[data-theme="dark"] .wc-btn-ai.wc-ai-generating{ background:#8A6635; }
+  .wc-field input[data-ai-excluded="true"]{ opacity:0.4; }
   .wc-btn-ghost{ background:transparent; color:var(--ink-soft); border:1px solid var(--border-strong); }
   .wc-btn-ghost:hover{ color:var(--ink); border-color:var(--accent); background:var(--accent-soft); transform:translateY(-1px); }
   .wc-btn-danger{ background:transparent; color:#C2607A; border:1px solid rgba(243,160,176,0.6); }
@@ -512,11 +513,11 @@
 
       <details style="margin-bottom:10px;">
         <summary style="font-size:11.5px;color:var(--ink-soft);cursor:pointer;">AI補足情報（画面参照用・印刷カードには含まれません）</summary>
-        <div class="wc-field" style="margin-top:8px;"><label>類似表現</label><input type="text" id="f-ai-similar"></div>
-        <div class="wc-field"><label>ニュアンス比較</label><input type="text" id="f-ai-nuance"></div>
-        <div class="wc-field"><label>間違えやすい表現</label><input type="text" id="f-ai-mistakes"></div>
-        <div class="wc-field"><label>ネイティブらしい言い換え</label><input type="text" id="f-ai-paraphrase"></div>
-        <div class="wc-field"><label>フォーマル／カジュアル比較</label><input type="text" id="f-ai-formalcasual"></div>
+        <div class="wc-field" style="margin-top:8px;"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-ai-similar-inc" checked> 類似表現（カードに含める）</label><input type="text" id="f-ai-similar"></div>
+        <div class="wc-field"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-ai-nuance-inc" checked> ニュアンス比較（カードに含める）</label><input type="text" id="f-ai-nuance"></div>
+        <div class="wc-field"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-ai-mistakes-inc" checked> 間違えやすい表現（カードに含める）</label><input type="text" id="f-ai-mistakes"></div>
+        <div class="wc-field"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-ai-paraphrase-inc" checked> ネイティブらしい言い換え（カードに含める）</label><input type="text" id="f-ai-paraphrase"></div>
+        <div class="wc-field"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-ai-formalcasual-inc" checked> フォーマル／カジュアル比較（カードに含める）</label><input type="text" id="f-ai-formalcasual"></div>
       </details>
       </div><!-- /#wc-detail-fields -->
 
@@ -1687,6 +1688,12 @@
     // when revealed, open the AI-extra <details> so generated info is visible at a glance
     if(show){ const d = el.querySelector('details'); if(d) d.open = true; }
   }
+  function syncAiIncludeVisuals(){
+    ['similar','nuance','mistakes','paraphrase','formalcasual'].forEach(key=>{
+      const cb = $('f-ai-'+key+'-inc'), input = $('f-ai-'+key);
+      if(cb.checked){ input.removeAttribute('data-ai-excluded'); } else { input.setAttribute('data-ai-excluded','true'); }
+    });
+  }
   function clearForm(){
     editingId = null;
     $('wc-form-title-jp').textContent = 'カードを作成';
@@ -1694,6 +1701,8 @@
     $('f-form').value=''; $('f-ex1').value='';
     $('f-registers').value=''; $('f-status').value='unlearned'; $('f-freq').value='0';
     ['f-ai-similar','f-ai-nuance','f-ai-mistakes','f-ai-paraphrase','f-ai-formalcasual'].forEach(id=>$(id).value='');
+    ['f-ai-similar-inc','f-ai-nuance-inc','f-ai-mistakes-inc','f-ai-paraphrase-inc','f-ai-formalcasual-inc'].forEach(id=>$(id).checked=true);
+    syncAiIncludeVisuals();
     setDetailFieldsVisible(false);
   }
   function fillForm(c){
@@ -1705,6 +1714,9 @@
     const ai = c.aiExtra||{};
     $('f-ai-similar').value = ai.similar||''; $('f-ai-nuance').value = ai.nuance||''; $('f-ai-mistakes').value = ai.mistakes||'';
     $('f-ai-paraphrase').value = ai.paraphrase||''; $('f-ai-formalcasual').value = ai.formalCasual||'';
+    $('f-ai-similar-inc').checked = !!ai.similar; $('f-ai-nuance-inc').checked = !!ai.nuance; $('f-ai-mistakes-inc').checked = !!ai.mistakes;
+    $('f-ai-paraphrase-inc').checked = !!ai.paraphrase; $('f-ai-formalcasual-inc').checked = !!ai.formalCasual;
+    syncAiIncludeVisuals();
     setDetailFieldsVisible(true);
   }
   function flashFormPanel(){
@@ -1749,9 +1761,11 @@
       status: $('f-status').value, favorite: false,
       frequency: Number($('f-freq').value)||0,
       aiExtra: {
-        similar: $('f-ai-similar').value.trim(), nuance: $('f-ai-nuance').value.trim(),
-        mistakes: $('f-ai-mistakes').value.trim(), paraphrase: $('f-ai-paraphrase').value.trim(),
-        formalCasual: $('f-ai-formalcasual').value.trim()
+        similar: $('f-ai-similar-inc').checked ? $('f-ai-similar').value.trim() : '',
+        nuance: $('f-ai-nuance-inc').checked ? $('f-ai-nuance').value.trim() : '',
+        mistakes: $('f-ai-mistakes-inc').checked ? $('f-ai-mistakes').value.trim() : '',
+        paraphrase: $('f-ai-paraphrase-inc').checked ? $('f-ai-paraphrase').value.trim() : '',
+        formalCasual: $('f-ai-formalcasual-inc').checked ? $('f-ai-formalcasual').value.trim() : ''
       },
       createdAt: editingId ? (cards.find(c=>c.id===editingId)||{}).createdAt || Date.now() : Date.now(),
       updatedAt: Date.now()
@@ -2612,6 +2626,12 @@ ${reviewEnglish
       $('f-ai-mistakes').value = obj.commonMistakes || '';
       $('f-ai-paraphrase').value = obj.nativeParaphrase || '';
       $('f-ai-formalcasual').value = obj.formalCasualComparison || '';
+      $('f-ai-similar-inc').checked = !!obj.similarExpressions;
+      $('f-ai-nuance-inc').checked = !!obj.nuanceComparison;
+      $('f-ai-mistakes-inc').checked = !!obj.commonMistakes;
+      $('f-ai-paraphrase-inc').checked = !!obj.nativeParaphrase;
+      $('f-ai-formalcasual-inc').checked = !!obj.formalCasualComparison;
+      syncAiIncludeVisuals();
       setDetailFieldsVisible(true);
     }catch(e){
       if(e && e.name === 'AbortError'){
@@ -2655,6 +2675,10 @@ ${reviewEnglish
     if(aiAbortController){ aiAbortController.abort(); return; }
     aiGenerate();
   });
+  ['similar','nuance','mistakes','paraphrase','formalcasual'].forEach(key=>{
+    $('f-ai-'+key+'-inc').addEventListener('change', syncAiIncludeVisuals);
+  });
+  syncAiIncludeVisuals();
 
   $('filter-text').addEventListener('input', render);
   $('filter-status').addEventListener('change', render);
