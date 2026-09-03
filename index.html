@@ -230,7 +230,8 @@
   #wcapp[data-theme="dark"] .wc-btn-ai{ background:#F0B778; color:#2E1808; }
   #wcapp[data-theme="dark"] .wc-btn-ai:hover{ background:#F5C48D; }
   #wcapp[data-theme="dark"] .wc-btn-ai.wc-ai-generating{ background:#8A6635; }
-  .wc-field input[data-ai-excluded="true"]{ opacity:0.4; }
+  [data-ai-excluded="true"]{ opacity:0.4; }
+  .wc-ai-detail-ta{ font-size:11px; line-height:1.45; resize:none; overflow:hidden; min-height:30px; }
   .wc-btn-ghost{ background:transparent; color:var(--ink-soft); border:1px solid var(--border-strong); }
   .wc-btn-ghost:hover{ color:var(--ink); border-color:var(--accent); background:var(--accent-soft); transform:translateY(-1px); }
   .wc-btn-danger{ background:transparent; color:#C2607A; border:1px solid rgba(243,160,176,0.6); }
@@ -493,31 +494,31 @@
       </button></div>
 
       <div id="wc-detail-fields" hidden>
-      <div class="wc-field"><label>よく使う形</label><input type="text" id="f-form" placeholder="例：consider + -ing"></div>
+      <div class="wc-field"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-form-inc"> よく使う形</label><input type="text" id="f-form" placeholder="例：consider + -ing"></div>
       <div class="wc-field wc-examples">
-        <label>応用例文（ビジネス・日常会話で最も汎用性の高いもの1つ）</label>
+        <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-ex1-inc"> 応用例文（ビジネス・日常会話で最も汎用性の高いもの1つ）</label>
         <div class="ex-row"><input type="text" id="f-ex1" placeholder="例文"></div>
       </div>
       <div class="wc-field">
-        <label>敬語・場面バリエーション（1行に1つ「ラベル: フレーズ」）</label>
+        <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-registers-inc"> 敬語・場面バリエーション（1行に1つ「ラベル: フレーズ」）</label>
         <textarea id="f-registers" rows="2" placeholder="カジュアル: Can you check this out?"></textarea>
       </div>
       <div class="wc-two-col">
         <div class="wc-field"><label>学習状態</label>
           <select id="f-status"><option value="unlearned">未学習</option><option value="learning">学習中</option><option value="mastered">習得済み</option></select>
         </div>
-        <div class="wc-field"><label>ネイティブ使用頻度</label>
+        <div class="wc-field"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-freq-inc"> ネイティブ使用頻度</label>
           <select id="f-freq"><option value="0">未評価</option><option value="1">★☆☆☆☆</option><option value="2">★★☆☆☆</option><option value="3">★★★☆☆</option><option value="4">★★★★☆</option><option value="5">★★★★★</option></select>
         </div>
       </div>
 
       <details style="margin-bottom:10px;">
         <summary style="font-size:11.5px;color:var(--ink-soft);cursor:pointer;">AI補足情報（画面参照用・印刷カードには含まれません）</summary>
-        <div class="wc-field" style="margin-top:8px;"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-ai-similar-inc" checked> 類似表現（カードに含める）</label><input type="text" id="f-ai-similar"></div>
-        <div class="wc-field"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-ai-nuance-inc" checked> ニュアンス比較（カードに含める）</label><input type="text" id="f-ai-nuance"></div>
-        <div class="wc-field"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-ai-mistakes-inc" checked> 間違えやすい表現（カードに含める）</label><input type="text" id="f-ai-mistakes"></div>
-        <div class="wc-field"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-ai-paraphrase-inc" checked> ネイティブらしい言い換え（カードに含める）</label><input type="text" id="f-ai-paraphrase"></div>
-        <div class="wc-field"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-ai-formalcasual-inc" checked> フォーマル／カジュアル比較（カードに含める）</label><input type="text" id="f-ai-formalcasual"></div>
+        <div class="wc-field" style="margin-top:8px;"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-ai-similar-inc"> 類似表現</label><textarea rows="1" id="f-ai-similar" class="wc-ai-detail-ta"></textarea></div>
+        <div class="wc-field"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-ai-nuance-inc"> ニュアンス比較</label><textarea rows="1" id="f-ai-nuance" class="wc-ai-detail-ta"></textarea></div>
+        <div class="wc-field"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-ai-mistakes-inc"> 間違えやすい表現</label><textarea rows="1" id="f-ai-mistakes" class="wc-ai-detail-ta"></textarea></div>
+        <div class="wc-field"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-ai-paraphrase-inc"> ネイティブらしい言い換え</label><textarea rows="1" id="f-ai-paraphrase" class="wc-ai-detail-ta"></textarea></div>
+        <div class="wc-field"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-ai-formalcasual-inc"> フォーマル／カジュアル比較</label><textarea rows="1" id="f-ai-formalcasual" class="wc-ai-detail-ta"></textarea></div>
       </details>
       </div><!-- /#wc-detail-fields -->
 
@@ -1688,11 +1689,29 @@
     // when revealed, open the AI-extra <details> so generated info is visible at a glance
     if(show){ const d = el.querySelector('details'); if(d) d.open = true; }
   }
+  const AI_OPTIONAL_FIELDS = [
+    {field:'f-ai-similar', inc:'f-ai-similar-inc', autoGrow:true},
+    {field:'f-ai-nuance', inc:'f-ai-nuance-inc', autoGrow:true},
+    {field:'f-ai-mistakes', inc:'f-ai-mistakes-inc', autoGrow:true},
+    {field:'f-ai-paraphrase', inc:'f-ai-paraphrase-inc', autoGrow:true},
+    {field:'f-ai-formalcasual', inc:'f-ai-formalcasual-inc', autoGrow:true},
+    {field:'f-form', inc:'f-form-inc', autoGrow:false},
+    {field:'f-ex1', inc:'f-ex1-inc', autoGrow:false},
+    {field:'f-registers', inc:'f-registers-inc', autoGrow:false},
+    {field:'f-freq', inc:'f-freq-inc', autoGrow:false}
+  ];
   function syncAiIncludeVisuals(){
-    ['similar','nuance','mistakes','paraphrase','formalcasual'].forEach(key=>{
-      const cb = $('f-ai-'+key+'-inc'), input = $('f-ai-'+key);
+    AI_OPTIONAL_FIELDS.forEach(({field, inc})=>{
+      const cb = $(inc), input = $(field);
       if(cb.checked){ input.removeAttribute('data-ai-excluded'); } else { input.setAttribute('data-ai-excluded','true'); }
     });
+  }
+  function autoGrowAiDetailField(el){
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
+  }
+  function autoGrowAllAiDetailFields(){
+    AI_OPTIONAL_FIELDS.filter(f=>f.autoGrow).forEach(({field})=> autoGrowAiDetailField($(field)));
   }
   function clearForm(){
     editingId = null;
@@ -1701,8 +1720,9 @@
     $('f-form').value=''; $('f-ex1').value='';
     $('f-registers').value=''; $('f-status').value='unlearned'; $('f-freq').value='0';
     ['f-ai-similar','f-ai-nuance','f-ai-mistakes','f-ai-paraphrase','f-ai-formalcasual'].forEach(id=>$(id).value='');
-    ['f-ai-similar-inc','f-ai-nuance-inc','f-ai-mistakes-inc','f-ai-paraphrase-inc','f-ai-formalcasual-inc'].forEach(id=>$(id).checked=true);
+    AI_OPTIONAL_FIELDS.forEach(({inc})=>$(inc).checked=false);
     syncAiIncludeVisuals();
+    autoGrowAllAiDetailFields();
     setDetailFieldsVisible(false);
   }
   function fillForm(c){
@@ -1716,7 +1736,10 @@
     $('f-ai-paraphrase').value = ai.paraphrase||''; $('f-ai-formalcasual').value = ai.formalCasual||'';
     $('f-ai-similar-inc').checked = !!ai.similar; $('f-ai-nuance-inc').checked = !!ai.nuance; $('f-ai-mistakes-inc').checked = !!ai.mistakes;
     $('f-ai-paraphrase-inc').checked = !!ai.paraphrase; $('f-ai-formalcasual-inc').checked = !!ai.formalCasual;
+    $('f-form-inc').checked = !!c.form; $('f-ex1-inc').checked = !!(c.examples&&c.examples[0]);
+    $('f-registers-inc').checked = !!(c.registers&&c.registers.length); $('f-freq-inc').checked = !!c.frequency;
     syncAiIncludeVisuals();
+    autoGrowAllAiDetailFields();
     setDetailFieldsVisible(true);
   }
   function flashFormPanel(){
@@ -1755,11 +1778,11 @@
       id: editingId || ('c'+Date.now()+Math.floor(Math.random()*1000)),
       tags: [], jp, en,
       pron: '', kana: '',
-      core: '', form: $('f-form').value.trim(),
-      examples: [$('f-ex1').value.trim()].filter(Boolean),
-      registers: parseRegisters($('f-registers').value),
+      core: '', form: $('f-form-inc').checked ? $('f-form').value.trim() : '',
+      examples: $('f-ex1-inc').checked ? [$('f-ex1').value.trim()].filter(Boolean) : [],
+      registers: $('f-registers-inc').checked ? parseRegisters($('f-registers').value) : [],
       status: $('f-status').value, favorite: false,
-      frequency: Number($('f-freq').value)||0,
+      frequency: $('f-freq-inc').checked ? (Number($('f-freq').value)||0) : 0,
       aiExtra: {
         similar: $('f-ai-similar-inc').checked ? $('f-ai-similar').value.trim() : '',
         nuance: $('f-ai-nuance-inc').checked ? $('f-ai-nuance').value.trim() : '',
@@ -2626,12 +2649,17 @@ ${reviewEnglish
       $('f-ai-mistakes').value = obj.commonMistakes || '';
       $('f-ai-paraphrase').value = obj.nativeParaphrase || '';
       $('f-ai-formalcasual').value = obj.formalCasualComparison || '';
-      $('f-ai-similar-inc').checked = !!obj.similarExpressions;
-      $('f-ai-nuance-inc').checked = !!obj.nuanceComparison;
-      $('f-ai-mistakes-inc').checked = !!obj.commonMistakes;
-      $('f-ai-paraphrase-inc').checked = !!obj.nativeParaphrase;
-      $('f-ai-formalcasual-inc').checked = !!obj.formalCasualComparison;
+      $('f-ai-similar-inc').checked = false;
+      $('f-ai-nuance-inc').checked = false;
+      $('f-ai-mistakes-inc').checked = false;
+      $('f-ai-paraphrase-inc').checked = false;
+      $('f-ai-formalcasual-inc').checked = false;
+      $('f-form-inc').checked = false;
+      $('f-ex1-inc').checked = false;
+      $('f-registers-inc').checked = false;
+      $('f-freq-inc').checked = false;
       syncAiIncludeVisuals();
+      autoGrowAllAiDetailFields();
       setDetailFieldsVisible(true);
     }catch(e){
       if(e && e.name === 'AbortError'){
@@ -2675,10 +2703,16 @@ ${reviewEnglish
     if(aiAbortController){ aiAbortController.abort(); return; }
     aiGenerate();
   });
-  ['similar','nuance','mistakes','paraphrase','formalcasual'].forEach(key=>{
-    $('f-ai-'+key+'-inc').addEventListener('change', syncAiIncludeVisuals);
+  AI_OPTIONAL_FIELDS.forEach(({field, inc, autoGrow})=>{
+    const input = $(field), cb = $(inc);
+    cb.addEventListener('change', syncAiIncludeVisuals);
+    // If the person types into the field by hand, treat that as an intentional choice to include it —
+    // programmatic value-setting (AI fill, fillForm) never fires 'input'/'change', so this only fires on real typing.
+    const evt = input.tagName === 'SELECT' ? 'change' : 'input';
+    input.addEventListener(evt, ()=>{ cb.checked = true; syncAiIncludeVisuals(); if(autoGrow) autoGrowAiDetailField(input); });
   });
   syncAiIncludeVisuals();
+  autoGrowAllAiDetailFields();
 
   $('filter-text').addEventListener('input', render);
   $('filter-status').addEventListener('change', render);
