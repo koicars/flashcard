@@ -210,7 +210,7 @@
   #wcapp[data-theme="dark"] .wc-field select{ color-scheme: dark; }
   .wc-field textarea{resize:vertical;min-height:38px;}
   .wc-examples .ex-row{ display:flex; gap:6px; margin-bottom:6px; }
-  .wc-examples .ex-row input{flex:1;}
+  .wc-examples .ex-row input, .wc-examples .ex-row textarea{flex:1;}
   .wc-two-col{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .wc-tag-suggest{ display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
   .wc-tag-suggest button{ border:1px dashed var(--border-strong); background:transparent; color:var(--ink-soft); border-radius:100px; padding:2px 9px; font-size:10.5px; cursor:pointer; }
@@ -232,6 +232,7 @@
   #wcapp[data-theme="dark"] .wc-btn-ai.wc-ai-generating{ background:#8A6635; }
   [data-ai-excluded="true"]{ opacity:0.4; }
   .wc-ai-detail-ta{ font-size:11px; line-height:1.45; resize:none; overflow:hidden; min-height:30px; }
+  .wc-autogrow{ line-height:1.45; resize:none; overflow:hidden; }
   .wc-btn-ghost{ background:transparent; color:var(--ink-soft); border:1px solid var(--border-strong); }
   .wc-btn-ghost:hover{ color:var(--ink); border-color:var(--accent); background:var(--accent-soft); transform:translateY(-1px); }
   .wc-btn-danger{ background:transparent; color:#C2607A; border:1px solid rgba(243,160,176,0.6); }
@@ -482,11 +483,11 @@
       <div class="wc-form-body">
       <div class="wc-field">
         <label>表：日本語フレーズ</label>
-        <textarea id="f-jp" rows="2" placeholder="日本語のフレーズ、または調べたい英単語を入力してください"></textarea>
+        <textarea id="f-jp" rows="2" class="wc-autogrow" placeholder="日本語のフレーズ、または調べたい英単語を入力してください"></textarea>
       </div>
       <div class="wc-field">
         <label>裏：英語フレーズ</label>
-        <textarea id="f-en" rows="2" placeholder="対応する英語フレーズを入力してください（AI生成でも入力できます）"></textarea>
+        <textarea id="f-en" rows="2" class="wc-autogrow" placeholder="対応する英語フレーズを入力してください（AI生成でも入力できます）"></textarea>
       </div>
       <div class="wc-ai-row"><button class="wc-btn wc-btn-ai" id="btn-ai" style="width:100%;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
@@ -494,14 +495,14 @@
       </button></div>
 
       <div id="wc-detail-fields" hidden>
-      <div class="wc-field"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-form-inc"> よく使う形</label><input type="text" id="f-form" placeholder="例：consider + -ing"></div>
+      <div class="wc-field"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-form-inc"> よく使う形</label><textarea rows="1" id="f-form" class="wc-autogrow" placeholder="例：consider + -ing"></textarea></div>
       <div class="wc-field wc-examples">
         <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-ex1-inc"> 応用例文（ビジネス・日常会話で最も汎用性の高いもの1つ）</label>
-        <div class="ex-row"><input type="text" id="f-ex1" placeholder="例文"></div>
+        <div class="ex-row"><textarea rows="1" id="f-ex1" class="wc-autogrow" placeholder="例文"></textarea></div>
       </div>
       <div class="wc-field">
         <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="f-registers-inc"> 敬語・場面バリエーション（1行に1つ「ラベル: フレーズ」）</label>
-        <textarea id="f-registers" rows="2" placeholder="カジュアル: Can you check this out?"></textarea>
+        <textarea id="f-registers" rows="2" class="wc-autogrow" placeholder="カジュアル: Can you check this out?"></textarea>
       </div>
       <div class="wc-two-col">
         <div class="wc-field"><label>学習状態</label>
@@ -1687,7 +1688,7 @@
     if(!el) return;
     el.hidden = !show;
     // when revealed, open the AI-extra <details> so generated info is visible at a glance
-    if(show){ const d = el.querySelector('details'); if(d) d.open = true; }
+    if(show){ const d = el.querySelector('details'); if(d) d.open = true; autoGrowAllAiDetailFields(); }
   }
   const AI_OPTIONAL_FIELDS = [
     {field:'f-ai-similar', inc:'f-ai-similar-inc', autoGrow:true},
@@ -1706,12 +1707,14 @@
       if(cb.checked){ input.removeAttribute('data-ai-excluded'); } else { input.setAttribute('data-ai-excluded','true'); }
     });
   }
+  const AUTOGROW_IDS = ['f-jp','f-en','f-form','f-ex1','f-registers','f-ai-similar','f-ai-nuance','f-ai-mistakes','f-ai-paraphrase','f-ai-formalcasual'];
   function autoGrowAiDetailField(el){
     el.style.height = 'auto';
+    if(!el.offsetParent) return; // hidden/collapsed: scrollHeight is 0, regrow when revealed
     el.style.height = el.scrollHeight + 'px';
   }
   function autoGrowAllAiDetailFields(){
-    AI_OPTIONAL_FIELDS.filter(f=>f.autoGrow).forEach(({field})=> autoGrowAiDetailField($(field)));
+    AUTOGROW_IDS.forEach(id=>{ const el=$(id); if(el) autoGrowAiDetailField(el); });
   }
   function clearForm(){
     editingId = null;
@@ -2687,7 +2690,7 @@ ${reviewEnglish
     if(e.key==='Escape'){ if(isTyping) active.blur(); clearForm(); return; }
     if((e.ctrlKey||e.metaKey) && e.shiftKey && (e.key==='z'||e.key==='Z') && !isTyping){ e.preventDefault(); redo(); return; }
     if((e.ctrlKey||e.metaKey) && !e.shiftKey && (e.key==='z'||e.key==='Z') && !isTyping){ e.preventDefault(); undo(); return; }
-    if(e.key==='Enter' && !e.ctrlKey && !e.metaKey && tag==='INPUT'){
+    if(e.key==='Enter' && !e.ctrlKey && !e.metaKey && (tag==='INPUT' || (tag==='TEXTAREA' && (active.id==='f-form' || active.id==='f-ex1')))){
       const idx = FIELD_ORDER.indexOf(active.id);
       if(idx>-1 && idx<FIELD_ORDER.length-1){
         e.preventDefault();
@@ -2712,6 +2715,9 @@ ${reviewEnglish
     input.addEventListener(evt, ()=>{ cb.checked = true; syncAiIncludeVisuals(); if(autoGrow) autoGrowAiDetailField(input); });
   });
   syncAiIncludeVisuals();
+  ['f-jp','f-en','f-form','f-ex1','f-registers'].forEach(id=> $(id).addEventListener('input', e=> autoGrowAiDetailField(e.target)));
+  document.querySelectorAll('#wc-detail-fields details').forEach(d=> d.addEventListener('toggle', autoGrowAllAiDetailFields));
+  window.addEventListener('resize', autoGrowAllAiDetailFields);
   autoGrowAllAiDetailFields();
 
   $('filter-text').addEventListener('input', render);
