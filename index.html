@@ -636,6 +636,11 @@
       <button class="wc-btn wc-btn-ghost wc-btn-small" id="btn-apply-template">最新データを取り込む</button>
       <button class="wc-btn wc-btn-danger wc-btn-small" id="btn-reset">データを初期化</button>
     </div>
+    <div class="wc-field" style="margin-top:14px;">
+      <label>AIアクセスキー <span id="ai-key-status" style="font-weight:700;"></span></label>
+      <div style="display:flex;gap:6px;"><input type="password" id="ai-key-input" placeholder="Cloudflareに設定したAPP_TOKENと同じ値" autocomplete="off" style="flex:1;"><button class="wc-btn wc-btn-primary wc-btn-small" id="btn-save-ai-key">保存</button></div>
+      <div style="font-size:11px;color:var(--ink-faint);margin-top:4px;">AI生成の不正利用を防ぐための合言葉です。この端末にだけ保存され、クラウド同期やソースコードには含まれません。端末ごとに1回入力してください。</div>
+    </div>
     <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-soft);margin-top:10px;">
       <input type="checkbox" id="auto-backup"> 保存するたびに自動でバックアップ（アプリ内に最新3件を保持し、古いものは自動削除）
     </label>
@@ -717,6 +722,31 @@
   // AI生成の送信先。空文字ならプレビュー内蔵のAnthropic直通（この会話プレビューでのみ動作）。
   // ローカルファイルで使う場合は、あなたのCloudflare WorkerのURLを入れる。
   const AI_PROXY_URL = "https://flashcard-proxy.koicars3.workers.dev";
+  const AI_KEY_STORAGE = 'wc_aiKey'; // per-device secret for the Worker (never synced, never in source)
+  function readAiKey(){ try{ return localStorage.getItem(AI_KEY_STORAGE) || ''; }catch(e){ return ''; } }
+  function getAiKey(forcePrompt){
+    let t = forcePrompt ? '' : readAiKey();
+    if(!t){
+      t = (prompt('AI生成用のトークンを入力してください') || '').trim();
+      if(t){ try{ localStorage.setItem(AI_KEY_STORAGE, t); }catch(e){} }
+    }
+    return t;
+  }
+  async function proxyFetch(body, signal){
+    for(let attempt = 0; attempt < 2; attempt++){
+      const token = getAiKey(attempt > 0);
+      if(!token) throw new Error('APP_TOKEN');
+      const response = await fetch(AI_PROXY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-App-Token': token },
+        body: JSON.stringify(body),
+        signal
+      });
+      if(response.status !== 401){ return response; }
+      try{ localStorage.removeItem(AI_KEY_STORAGE); }catch(e){}
+    }
+    throw new Error('APP_TOKEN');
+  }
   const STATUS_LABEL = { unlearned:"未学習", learning:"学習中", mastered:"習得済み" };
   const FIELD_ORDER = ['f-jp','f-en','f-form','f-ex1','f-registers'];
   const TAG_KEYWORDS = {
@@ -2544,11 +2574,7 @@ ${reviewEnglish
   : `入力: 「${seed}」`}`;
 
     try{
-      const fetchPromise = fetch(AI_PROXY_URL || "https://api.anthropic.com/v1/messages", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 900, messages: [{ role: "user", content: prompt }] }),
-        signal: controller.signal
-      });
+      const fetchPromise = proxyFetch({ model: "claude-sonnet-4-6", max_tokens: 900, messages: [{ role: "user", content: prompt }] }, controller.signal);
       const timeoutPromise = new Promise((_, reject) => setTimeout(() => { controller.abort(); reject(new Error('TIMEOUT')); }, 25000));
       const response = await Promise.race([fetchPromise, timeoutPromise]);
       const data = await response.json();
@@ -2670,6 +2696,9 @@ ${reviewEnglish
       }else{
         console.error('AI generate failed', e);
         const isTimeout = e && e.message === 'TIMEOUT';
+        if(e && e.message === 'APP_TOKEN'){
+          await showAlertModal('AIアクセスキーが未設定か、間違っています。設定 → データ管理 / 品質チェック の「AIアクセスキー」に、Cloudflareに設定したAPP_TOKENを入力してください。');
+        }else
         await showAlertModal(isTimeout
           ? '通信がタイムアウトしました（25秒応答なし）。電波状況を確認するか、しばらくしてからもう一度お試しください。'
           : 'この環境ではAI生成が使えないようです（' + (e && e.message ? e.message : e) + '）。チャットで直接依頼していただくか、手動で入力してください。');
@@ -2780,6 +2809,18 @@ ${reviewEnglish
   $('bulk-status-apply').addEventListener('click', bulkSetStatus);
 
   $('btn-export').addEventListener('click', exportJson);
+  function syncAiKeyStatus(){
+    const st = $('ai-key-status'); if(!st) return;
+    const has = !!readAiKey();
+    st.textContent = has ? '設定済み' : '未設定'; st.style.color = has ? '#3FA77A' : '#D0566E';
+    $('ai-key-input').value = '';
+  }
+  $('btn-save-ai-key').addEventListener('click', ()=>{
+    const v = $('ai-key-input').value.trim();
+    try{ if(v) localStorage.setItem(AI_KEY_STORAGE, v); else localStorage.removeItem(AI_KEY_STORAGE); }catch(e){}
+    syncAiKeyStatus(); showToast(v ? 'AIアクセスキーを保存しました' : 'AIアクセスキーを削除しました');
+  });
+  syncAiKeyStatus();
   $('btn-import-trigger').addEventListener('click', ()=>$('f-import').click());
   $('f-import').addEventListener('change', (e)=>{ if(e.target.files[0]) importJsonFile(e.target.files[0]); e.target.value=''; });
   $('btn-quality').addEventListener('click', runQualityCheck);
